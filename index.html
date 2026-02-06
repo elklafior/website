@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌋 مضخة الماء البركانية 💦</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a2a, #1a1a4a);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(0, 150, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 3px solid #0096ff;
+            box-shadow: 0 0 30px rgba(0, 150, 255, 0.4);
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: #00ccff;
+            text-shadow: 0 0 20px #00ccff;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #80d4ff;
+            margin-bottom: 10px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 30px;
+            align-items: flex-start;
+        }
+        
+        .pipe-section {
+            flex: 2;
+            min-width: 500px;
+            position: relative;
+        }
+        
+        .controls-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid #ff5500;
+        }
+        
+        /* الأنبوب الرئيسي */
+        .pipe-container {
+            position: relative;
+            width: 200px;
+            height: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 5px solid #555;
+        }
+        
+        .pipe-body {
+            position: absolute;
+            width: 180px;
+            height: 480px;
+            background: #333;
+            left: 10px;
+            top: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        /* الماء داخل الأنبوب */
+        .water-level {
+            position: absolute;
+            width: 100%;
+            background: linear-gradient(to top, #0066ff, #0099ff, #00aaff);
+            bottom: 0;
+            transition: height 0.2s;
+            border-radius: 0 0 5px 5px;
+            box-shadow: inset 0 0 30px rgba(0, 100, 255, 0.8);
+        }
+        
+        /* المكبس المتحرك */
+        .piston {
+            position: absolute;
+            width: 190px;
+            height: 40px;
+            background: linear-gradient(to bottom, #888, #666, #888);
+            border-radius: 10px 10px 0 0;
+            left: 5px;
+            cursor: pointer;
+            transition: bottom 0.1s;
+            border: 3px solid #444;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        
+        .piston-handle {
+            position: absolute;
+            width: 60px;
+            height: 20px;
+            background: #ff5500;
+            top: -25px;
+            left: 65px;
+            border-radius: 5px;
+            box-shadow: 0 0 15px #ff5500;
+        }
+        
+        /* فتحة الخروج العلوية */
+        .pipe-outlet {
+            position: absolute;
+            width: 100px;
+            height: 50px;
+            background: #444;
+            top: -60px;
+            left: 50px;
+            border-radius: 50px 50px 0 0;
+            border: 5px solid #555;
+            border-bottom: none;
+            overflow: hidden;
+        }
+        
+        .outlet-hole {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            background: #222;
+            bottom: 0;
+            left: 20px;
+            border-radius: 30px 30px 0 0;
+        }
+        
+        /* تيار الماء الخارج */
+        .water-jet {
+            position: absolute;
+            width: 40px;
+            height: 0;
+            background: linear-gradient(to top, #00aaff, #0088ff, #0066ff);
+            top: -60px;
+            left: 80px;
+            border-radius: 20px 20px 0 0;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 5;
+            box-shadow: 0 0 20px #0088ff;
+        }
+        
+        /* زر الضغط */
+        .pump-button {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #ff3300, #cc0000);
+            border-radius: 50%;
+            margin: 30px auto;
+            cursor: pointer;
+            border: 10px solid #990000;
+            box-shadow: 
+                0 15px 40px rgba(255, 0, 0, 0.6),
+                inset 0 0 50px rgba(255, 100, 100, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            user-select: none;
+            transition: all 0.05s;
+        }
+        
+        .pump-button:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 5px 20px rgba(255, 0, 0, 0.8),
+                inset 0 0 80px rgba(255, 50, 50, 0.9);
+        }
+        
+        /* مقياس الضغط */
+        .pressure-gauge {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+        }
+        
+        .gauge-face {
+            width: 100%;
+            height: 100%;
+            background: #111;
+            border-radius: 50%;
+            border: 5px solid #ff5500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gauge-needle {
+            position: absolute;
+            width: 4px;
+            height: 80px;
+            background: #00ff00;
+            top: 20px;
+            left: 98px;
+            transform-origin: bottom center;
+            transform: rotate(-90deg);
+            transition: transform 0.2s;
+            border-radius: 2px;
+            box-shadow: 0 0 15px #00ff00;
+            z-index: 2;
+        }
+        
+        .gauge-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            top: 90px;
+            left: 90px;
+            z-index: 3;
+            box-shadow: 0 0 10px #fff;
+        }
+        
+        /* شريط التقدم */
+        .progress-container {
+            background: rgba(0, 0, 0, 0.3);
+            height: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 2px solid #00ff00;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00cc00, #009900);
+            width: 0%;
+            transition: width 0.3s;
+            box-shadow: 0 0 20px #00ff00;
+        }
+        
+        /* الإحصائيات */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #0099ff;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            color: #00ccff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ccff;
+        }
+        
+        .stat-label {
+            color: #80d4ff;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        /* رسالة الحالة */
+        .status-message {
+            background: rgba(255, 100, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ff5500;
+        }
+        
+        /* تأثيرات البركان */
+        .volcano-effect {
+            position: absolute;
+            width: 300px;
+            height: 200px;
+            top: -250px;
+            left: -50px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .lava-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff5500, #ff0000);
+            box-shadow: 0 0 20px #ff5500;
+        }
+        
+        /* موجات الماء */
+        .water-wave {
+            position: absolute;
+            border-radius: 50%;
+            border: 3px solid #00aaff;
+            opacity: 0;
+        }
+        
+        /* تعليمات */
+        .instructions {
+            background: rgba(0, 100, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 2px solid #0088ff;
+            text-align: right;
+            direction: rtl;
+        }
+        
+        .instructions h3 {
+            color: #0088ff;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .instructions li {
+            margin: 8px 0;
+            color: #aaccff;
+        }
+        
+        /* أنيميشن */
+        @keyframes pistonMove {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        @keyframes waterShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes volcanoErupt {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        @keyframes particleFly {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-200px) scale(0); opacity: 0; }
+        }
+        
+        @keyframes waveExpand {
+            0% { transform: scale(0); opacity: 0.8; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .pipe-section, .controls-section {
+                min-width: 100%;
+            }
+            
+            .pipe-container {
+                width: 150px;
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌋 مضخة الماء البركانية 💦</h1>
+            <p class="subtitle">اضغط لتحريك المكبس ورفع الماء حتى ينفجر بركانياً!</p>
+            <div class="timer" id="timer">⏱️ الوقت: 00:00</div>
+        </header>
+        
+        <div class="game-area">
+            <div class="pipe-section">
+                <!-- الأنبوب الرئيسي -->
+                <div class="pipe-container">
+                    <div class="pipe-body">
+                        <div class="water-level" id="waterLevel"></div>
+                    </div>
+                    <div class="piston" id="piston">
+                        <div class="piston-handle"></div>
+                    </div>
+                </div>
+                
+                <!-- فتحة الخروج -->
+                <div class="pipe-outlet">
+                    <div class="outlet-hole"></div>
+                </div>
+                
+                <!-- تيار الماء -->
+                <div class="water-jet" id="waterJet"></div>
+                
+                <!-- زر الضغط -->
+                <div class="pump-button" id="pumpButton">
+                    ⏺️ اضغط<br>هنا
+                </div>
+                
+                <!-- تأثير البركان -->
+                <div class="volcano-effect" id="volcanoEffect"></div>
+            </div>
+            
+            <div class="controls-section">
+                <h2 style="color: #ff5500; margin-bottom: 20px;">📊 لوحة التحكم</h2>
+                
+                <!-- مقياس الضغط -->
+                <div class="pressure-gauge">
+                    <div class="gauge-face">
+                        <div class="gauge-needle" id="gaugeNeedle"></div>
+                        <div class="gauge-center"></div>
+                    </div>
+                </div>
+                
+                <div style="font-size: 2.5rem; color: #00ff00; margin: 10px 0;" id="pressureValue">0</div>
+                <div style="color: #80ff80; margin-bottom: 20px;">بار (ضغط)</div>
+                
+                <!-- شريط التقدم -->
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div style="color: #00ccff; margin-bottom: 10px;">
+                    مستوى الماء: <span id="waterPercent">0%</span>
+                </div>
+                
+                <!-- الإحصائيات -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="pumpCount">0</div>
+                        <div class="stat-label">عدد الضخات</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-value" id="flowRate">0</div>
+                        <div class="stat-label">لتر/ثانية</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalWater">0</div>
+                        <div class="stat-label">لتر مضغوط</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-value" id="temperature">20</div>
+                        <div class="stat-label">°C حرارة</div>
+                    </div>
+                </div>
+                
+                <!-- رسالة الحالة -->
+                <div class="status-message" id="statusMessage">
+                    ابدأ بالضغط على الزر الأحمر!
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>🎮 طريقة اللعب:</h3>
+            <ul>
+                <li>✅ اضغط على الزر الأحمر لتحريك المكبس لأعلى</li>
+                <li>✅ ارفع يدك ليهبط المكبس لأسفل</li>
+                <li>✅ كرر العملية لضغط الماء في الأنبوب</li>
+                <li>✅ كل ضخة ترفع مستوى الماء والضغط</li>
+                <li>🔥 عند الوصول للحد الأقصى: انفجار بركاني!</li>
+                <li>⏱️ الهدف: الوصول للانفجار في أسرع وقت</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
